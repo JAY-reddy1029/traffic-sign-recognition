@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Traffic Sign Detection</title>
+</head>
+<body>
+    <h2>Live Traffic Sign Detection</h2>
+
+    <!-- Display Live Video Feed -->
+    <img id="video_feed" src="{{ url_for('video_feed') }}" width="640" height="480">
+
+    <h3>Prediction: <span id="prediction">Waiting...</span></h3>
+    <h3>Confidence: <span id="probability">0%</span></h3>
+
+    <!-- Image Upload -->
+    <h2>Upload an Image for Prediction</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" id="fileInput">
+        <button type="button" onclick="uploadImage()">Upload</button>
+    </form>
+
+    <script>
+        function updatePrediction() {
+            fetch("/get_prediction")
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("prediction").innerText = data.prediction;
+                    document.getElementById("probability").innerText = data.probability + "%";
+                });
+        }
+        setInterval(updatePrediction, 1000);
+
+        function uploadImage() {
+            let file = document.getElementById("fileInput").files[0];
+            let formData = new FormData();
+            formData.append("file", file);
+
+            fetch("/predict", { method: "POST", body: formData })
+                .then(response => response.json())
+                .then(data => alert("Prediction: " + data.prediction + "\nConfidence: " + data.probability + "%"));
+        }
+    </script>
+</body>
+</html>
